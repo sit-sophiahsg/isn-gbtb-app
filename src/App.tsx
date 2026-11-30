@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { DemoBadge } from './components/DemoBadge'
-import { api } from './lib/api'
-import { Admin } from './pages/Admin'
-import { Garden } from './pages/Garden'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Join } from './pages/Join'
 import { Passport } from './pages/Passport'
 import { Plant } from './pages/Plant'
@@ -13,17 +9,15 @@ import { SessionProvider, useSession } from './state/session'
 
 function RequireStudent({ children }: { children: ReactNode }) {
   const { loading, student } = useSession()
-  const location = useLocation()
   if (loading) return <Splash />
-  if (!student) return <Navigate to={`/join${location.search}`} replace />
+  if (!student) return <Navigate to="/join" replace />
   return children
 }
 
 function Home() {
   const { loading, student } = useSession()
-  const location = useLocation()
   if (loading) return <Splash />
-  return <Navigate to={student ? '/passport' : `/join${location.search}`} replace />
+  return <Navigate to={student ? '/passport' : '/join'} replace />
 }
 
 function JoinRoute() {
@@ -42,7 +36,6 @@ export default function App() {
   return (
     <SessionProvider>
       <BrowserRouter>
-        {api.demo && <DemoBadge />}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/join" element={<JoinRoute />} />
@@ -50,8 +43,6 @@ export default function App() {
           <Route path="/stamp/:key" element={student(<StampActivity />)} />
           <Route path="/postcard" element={student(<Postcard />)} />
           <Route path="/plant" element={student(<Plant />)} />
-          <Route path="/garden" element={<Garden />} />
-          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

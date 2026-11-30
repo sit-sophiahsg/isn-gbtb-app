@@ -6,7 +6,7 @@ import { getStamps } from '../lib/stamps'
 import { useSession } from '../state/session'
 
 export function Passport() {
-  const { event, student, submissions, loadError, reload, leave } = useSession()
+  const { event, student, submissions, flower, loadError, reload, leave } = useSession()
   const location = useLocation()
   const welcome = (location.state as { welcome?: 'new' | 'back' } | null)?.welcome
   const [confirmLeave, setConfirmLeave] = useState(false)
@@ -37,7 +37,7 @@ export function Passport() {
 
         {loadError && (
           <div role="alert" className="rounded-xl border border-accent/40 bg-accent/10 p-4">
-            <p className="font-medium">Couldn't load your stamps. Check your mobile data.</p>
+            <p className="font-medium">Couldn't open the passport saved on this phone.</p>
             <button
               onClick={async () => {
                 setRetrying(true)
@@ -105,30 +105,30 @@ export function Passport() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-rule bg-paper-2/70 p-5">
-          <h2 className="font-serif text-xl">Plant a flower</h2>
-          <p className="mt-1 text-ink-soft">
-            Draw a flower that represents you, your culture or your time in Singapore, and plant it in the shared garden.
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <Link to="/plant" className="btn-primary flex min-h-13 items-center justify-center rounded-xl px-3 text-center font-semibold">
-              Draw my flower
-            </Link>
-            <Link
-              to="/garden"
-              className="flex min-h-13 items-center justify-center rounded-xl border-2 border-cover px-3 text-center font-semibold text-cover dark:border-gold dark:text-gold"
-            >
-              See the garden
-            </Link>
-          </div>
+        <section className={`rounded-2xl border p-5 ${flower ? 'border-gold bg-gold/10' : 'border-rule bg-paper-2/70'}`}>
+          <h2 className="font-serif text-xl">{flower ? 'Your flower' : 'Plant a flower'}</h2>
+          {flower ? (
+            <div className="mt-3 flex items-center gap-4">
+              <img src={flower.imageUrl} alt="" className="size-20 shrink-0 rounded-xl bg-paper object-contain p-1" />
+              <div className="min-w-0">
+                <p className="font-serif text-lg leading-snug break-words">{flower.flowerName}</p>
+                <p className="line-clamp-2 text-sm text-ink-soft">{flower.meaning}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-1 text-ink-soft">Draw a flower that represents you, your culture or your time in Singapore.</p>
+          )}
+          <Link to="/plant" className="btn-primary mt-4 flex min-h-13 items-center justify-center rounded-xl px-3 text-center font-semibold">
+            {flower ? 'See my flower' : 'Draw my flower'}
+          </Link>
         </section>
 
         <section className="pt-2 text-center text-sm text-ink-soft">
           {confirmLeave ? (
             <div className="space-y-3 rounded-2xl border border-rule p-4">
               <p>
-                This logs you out on this phone. Your stamps are saved, and you can get back in any time with your student ID
-                and first name.
+                This logs you out. Your stamps stay saved on this phone, and you can get back in any time with your student
+                ID and first name.
               </p>
               <div className="flex justify-center gap-3">
                 <button onClick={() => setConfirmLeave(false)} className="min-h-12 rounded-xl border border-rule px-5 font-semibold">

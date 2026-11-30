@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/PageHeader'
-import { api } from '../lib/api'
 import { MESSAGE_MAX, TO_MAX, renderPostcard } from '../lib/postcard'
+import { saveImage } from '../lib/share'
 import { getStamps } from '../lib/stamps'
 import type { StampKey } from '../lib/types'
 import { useSession } from '../state/session'
@@ -64,11 +64,10 @@ export function Postcard() {
         eventDate: event.eventDate,
       })
       setResult(blob)
-      void api.recordPostcard(student, sub.id)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       console.error(e)
-      setError("Couldn't create the postcard. Check your connection and try again.")
+      setError("Couldn't create the postcard. Please try again.")
     } finally {
       setBusy(false)
     }
@@ -103,13 +102,12 @@ export function Postcard() {
                 Send postcard
               </button>
             )}
-            <a
-              href={resultUrl}
-              download="postcard-from-singapore.png"
+            <button
+              onClick={() => file && void saveImage(file)}
               className={`flex min-h-14 items-center justify-center rounded-2xl px-6 text-lg font-semibold ${canShare ? 'border-2 border-cover text-cover dark:border-gold dark:text-gold' : 'btn-primary shadow-md'}`}
             >
               Save image
-            </a>
+            </button>
             {shareNote && <p className="text-center text-sm text-accent">{shareNote}</p>}
             <p className="text-center text-sm text-ink-soft">
               Send it on WhatsApp, Instagram or email. On iPhone you can also press and hold the image to save it.

@@ -32,7 +32,7 @@ export function StampActivity() {
   const navigate = useNavigate()
   const def = getStamps(event).find((s) => s.key === key)
   const existing = key ? submissions[key] : undefined
-  const dKey = student && key ? draftKey(student.id, key) : ''
+  const dKey = student && key ? draftKey(student.studentId, key) : ''
 
   const [newPhoto, setNewPhoto] = useState<Blob | null>(null)
   const [reflection, setReflection] = useState(() => (dKey && readDraft(dKey)) || existing?.reflection || '')
@@ -172,14 +172,14 @@ export function StampActivity() {
 
         {saveError ? (
           <div role="alert" className="space-y-3 rounded-2xl border-2 border-accent/50 bg-accent/10 p-4">
-            <p className="font-semibold">Your stamp didn't upload.</p>
-            <p className="text-ink-soft">Check your mobile data, then try again. Your photo and reflection are still here.</p>
+            <p className="font-semibold">Your stamp couldn't be saved on this phone.</p>
+            <p className="text-ink-soft">Your phone may be low on storage. Free up some space, then try again. Your photo and reflection are still here.</p>
             <button
               onClick={() => void submit()}
               disabled={saving}
               className="btn-primary min-h-14 w-full rounded-2xl px-6 text-lg font-semibold shadow-md disabled:opacity-60"
             >
-              {saving ? 'Uploading…' : 'Try again'}
+              {saving ? 'Saving…' : 'Try again'}
             </button>
           </div>
         ) : (
@@ -188,7 +188,7 @@ export function StampActivity() {
             disabled={!canSubmit}
             className="btn-primary min-h-14 w-full rounded-2xl px-6 text-lg font-semibold shadow-md transition active:scale-[0.98] disabled:opacity-45"
           >
-            {saving ? 'Uploading…' : existing ? (unchanged ? 'Stamp collected ✓' : 'Update my stamp') : 'Collect stamp'}
+            {saving ? 'Saving…' : existing ? (unchanged ? 'Stamp collected ✓' : 'Update my stamp') : 'Collect stamp'}
           </button>
         )}
         {!photoUrl && trimmed && <p className="-mt-3 text-center text-sm text-ink-soft">Add a photo to collect this stamp.</p>}

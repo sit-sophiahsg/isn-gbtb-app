@@ -16,15 +16,15 @@ export interface PostcardInput {
 }
 
 // The handwriting face, then system fonts for scripts Caveat doesn't cover (Chinese, Hindi, Thai…).
-const HAND = (size: number) => `500 ${size}px Caveat, "Segoe Print", "Bradley Hand", system-ui, sans-serif`
-const SERIF = (size: number) => `${size}px "Young Serif", Georgia, serif`
-const MONO = (size: number, bold = true) => `${bold ? '700 ' : ''}${size}px "Space Mono", ui-monospace, monospace`
+export const HAND = (size: number) => `500 ${size}px Caveat, "Segoe Print", "Bradley Hand", system-ui, sans-serif`
+export const SERIF = (size: number) => `${size}px "Young Serif", Georgia, serif`
+export const MONO = (size: number, bold = true) => `${bold ? '700 ' : ''}${size}px "Space Mono", ui-monospace, monospace`
 
-const PAPER = '#fbf7ee'
-const INK = '#2a2a3a'
-const RULE = '#cfc4a8'
+export const PAPER = '#fbf7ee'
+export const INK = '#2a2a3a'
+export const RULE = '#cfc4a8'
 
-async function loadFonts() {
+export async function loadFonts() {
   await Promise.all([
     document.fonts.load(HAND(60)),
     document.fonts.load(SERIF(90)),
@@ -34,7 +34,7 @@ async function loadFonts() {
   await document.fonts.ready
 }
 
-async function loadPhoto(url: string): Promise<ImageBitmap> {
+export async function loadPhoto(url: string): Promise<ImageBitmap> {
   const res = await fetch(url)
   if (!res.ok) throw new Error('Could not load photo')
   return createImageBitmap(await res.blob(), { imageOrientation: 'from-image' })
@@ -45,7 +45,7 @@ function tokens(text: string): string[] {
   return text.split(/(\s+|[぀-ヿ㐀-鿿가-힯＀-￯])/).filter((t) => t && t !== '')
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = []
   for (const paragraph of text.split(/\n/)) {
     let line = ''

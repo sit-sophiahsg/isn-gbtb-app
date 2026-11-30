@@ -1,31 +1,22 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Emblem } from '../components/Emblem'
-import { api } from '../lib/api'
-import { DEMO_EVENT_CODE, DEMO_STUDENT } from '../lib/api/demo'
 import { COUNTRIES } from '../lib/countries'
-import { lastEventCode, rememberEventCode } from '../lib/eventCode'
 import { cleanFirstName, isValidStudentId } from '../lib/validation'
 import { useSession } from '../state/session'
 
 export function Join() {
   const { join } = useSession()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const codeFromLink = (params.get('code') ?? '').trim().toUpperCase() || lastEventCode() || (api.demo ? DEMO_EVENT_CODE : '')
-
-  const [eventCode, setEventCode] = useState(codeFromLink)
-  const [editCode, setEditCode] = useState(!codeFromLink)
   const [studentId, setStudentId] = useState('')
   const [firstName, setFirstName] = useState('')
   const [country, setCountry] = useState('')
-  const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
 
   const idOk = isValidStudentId(studentId)
-  const ready = eventCode.trim() && idOk && cleanFirstName(firstName) && country.trim() && consent
+  const ready = idOk && cleanFirstName(firstName) && country.trim()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -35,26 +26,24 @@ export function Join() {
     setError(null)
     try {
       const result = await join({
-        eventCode: eventCode.trim().toUpperCase(),
         studentId: studentId.trim(),
         firstName: cleanFirstName(firstName),
         country: country.trim(),
       })
       if (result.ok) {
-        rememberEventCode(result.event.code)
         navigate('/passport', { replace: true, state: { welcome: result.rejoined ? 'back' : 'new' } })
         return
       }
       setError(
         {
-          bad_event: "We couldn't find that event code. Check the code on the poster or QR sign.",
           name_mismatch:
-            "This student ID is already registered with a different first name. If it's yours, type your first name the way you did the first time, or ask an organiser for help.",
-          network: "Couldn't connect. Check your mobile data and try again.",
+            "This student ID already has a passport on this phone under a different first name. If it's yours, type your first name the way you did the first time.",
+          storage:
+            "This browser can't save your passport. If you're in a private or incognito tab, open the link in a normal tab instead.",
         }[result.reason],
       )
     } catch {
-      setError("Couldn't connect. Check your mobile data and try again.")
+      setError("Something went wrong. Please try again.")
     } finally {
       setBusy(false)
     }
@@ -86,32 +75,9 @@ export function Join() {
           <div>
             <h2 className="font-serif text-2xl">Open your passport</h2>
             <p className="mt-1 text-ink-soft">
-              Using a new phone? Enter the same student ID and first name as before to get your passport back.
+              Coming back? Enter the same student ID and first name as before to reopen your passport on this phone.
             </p>
           </div>
-
-          {editCode ? (
-            <Field label="Event code" htmlFor="code">
-              <input
-                id="code"
-                value={eventCode}
-                onChange={(e) => setEventCode(e.target.value.toUpperCase())}
-                autoCapitalize="characters"
-                autoComplete="off"
-                className={inputCls}
-                placeholder="On the poster"
-              />
-            </Field>
-          ) : (
-            <p className="flex items-center justify-between rounded-xl bg-paper-2 px-4 py-3">
-              <span>
-                Event code <span className="font-mono font-bold">{eventCode}</span>
-              </span>
-              <button type="button" onClick={() => setEditCode(true)} className="min-h-11 px-2 font-semibold text-accent underline">
-                Change
-              </button>
-            </p>
-          )}
 
           <Field
             label="Student ID"
@@ -169,19 +135,10 @@ export function Join() {
             </datalist>
           </Field>
 
-          <label className="flex cursor-pointer gap-3 rounded-xl border border-rule bg-paper-2/60 p-4 text-[0.95rem]">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 size-6 shrink-0 accent-[var(--cover)]"
-            />
-            <span>
-              I understand that only my first name is shown publicly, my photos and reflections may appear on the event's
-              garden wall, and all data, including my student ID, is deleted after the event.
-            </span>
-          </label>
-          {touched && !consent && <p className="-mt-3 text-sm font-semibold text-accent">Please tick the box to continue.</p>}
+          <p className="rounded-xl border border-rule bg-paper-2/60 p-4 text-[0.95rem]">
+            Your passport, photos and flower are saved <strong>only on this phone</strong>, in this browser. Nothing is
+            uploaded. Use the same phone and browser all day, and save your postcard and flower images before you leave.
+          </p>
 
           {error && (
             <p role="alert" className="rounded-xl border border-accent/40 bg-accent/10 p-4 font-medium">
@@ -197,28 +154,6 @@ export function Join() {
             {busy ? 'Opening…' : 'Open my passport'}
           </button>
 
-          {api.demo && (
-            <div className="rounded-xl border border-dashed border-rule p-4 text-sm text-ink-soft">
-              <p>
-                <strong>Demo mode.</strong> Event code <span className="font-mono">{DEMO_EVENT_CODE}</span>. Use any 7-digit
-                student ID to start a new passport, or open the sample passport with all 5 stamps.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setEventCode(DEMO_EVENT_CODE)
-                  setStudentId(DEMO_STUDENT.studentId)
-                  setFirstName(DEMO_STUDENT.firstName)
-                  setCountry('Brazil')
-                  setConsent(true)
-                  setEditCode(false)
-                }}
-                className="mt-2 min-h-11 font-semibold text-accent underline"
-              >
-                Fill in the sample passport ({DEMO_STUDENT.studentId}, {DEMO_STUDENT.firstName})
-              </button>
-            </div>
-          )}
         </div>
       </form>
     </main>
